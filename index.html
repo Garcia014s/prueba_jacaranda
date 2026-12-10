@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jacaranda Hackathon | SQL Mystery</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
+
+<style>
+:root {
+    --green:#42ff9b;
+    --purple:#ad65ff;
+    --bg:#080b12;
+    --panel:#111827;
+    --border:#263449;
+    --text:#e5e7eb;
+}
+
+* {box-sizing:border-box}
+
+body {
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:Consolas,monospace;
+}
+
+header {
+    text-align:center;
+    padding:35px 15px;
+    background:linear-gradient(120deg,#24113e,#071c22);
+    border-bottom:1px solid var(--green);
+}
+
+.logo {
+    color:var(--green);
+    letter-spacing:5px;
+    font-size:12px;
+}
+
+h1 {
+    font-size:clamp(30px,6vw,55px);
+    margin:18px 0;
+    text-shadow:0 0 15px var(--purple);
+}
+
+h1 span {color:var(--green)}
+
+.subtitle {color:#b9a2ff}
+
+.container {
+    max-width:1100px;
+    margin:auto;
+    padding:25px 18px;
+}
+
+.panel {
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:23px;
+    margin-bottom:22px;
+}
+
+h2 {color:var(--green)}
+
+.story {
+    background:#28151d;
+    border-left:4px solid #ff5050;
+    padding:18px;
+    line-height:1.7;
+}
+
+.stats {
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:12px;
+    margin:20px 0;
+}
+
+.stat {
+    background:#171f30;
+    padding:18px;
+    text-align:center;
+    border-radius:8px;
+}
+
+.stat strong {
+    display:block;
+    color:var(--green);
+    font-size:26px;
+}
+
+.progress {
+    height:10px;
+    background:#293448;
+    border-radius:20px;
+    overflow:hidden;
+    margin-bottom:25px;
+}
+
+.bar {
+    height:100%;
+    width:0;
+    background:linear-gradient(90deg,var(--purple),var(--green));
+    transition:.4s;
+}
+
+.missions {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+    gap:12px;
+}
+
+.mission {
+    background:#0b1220;
+    border:1px solid var(--border);
+    padding:16px;
+    border-radius:9px;
+}
+
+.mission.done {border-color:var(--green)}
+.mission.locked {opacity:.35}
+
+.mission h3 {font-size:15px}
+
+.tag {
+    color:var(--green);
+    font-size:11px;
+}
+
+button {
+    background:var(--green);
+    border:0;
+    padding:12px 17px;
+    border-radius:5px;
+    font-weight:bold;
+    font-family:inherit;
+    cursor:pointer;
+}
+
+button:hover {filter:brightness(1.15)}
+
+button:disabled {
+    opacity:.3;
+    cursor:not-allowed;
+}
+
+.secondary {
+    background:var(--purple);
+    color:white;
+}
+
+.editor {
+    width:100%;
+    min-height:180px;
+    background:#050a0c;
+    color:var(--green);
+    border:1px solid #27543d;
+    padding:18px;
+    border-radius:8px;
+    font-family:Consolas,monospace;
+    font-size:15px;
+    resize:vertical;
+    outline:none;
+}
+
+.editor:focus {border-color:var(--green)}
+
+.toolbar {
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-top:12px;
+}
+
+.output {
+    background:#030706;
+    border:1px solid #21412e;
+    padding:15px;
+    margin-top:17px;
+    border-radius:7px;
+    overflow-x:auto;
+    min-height:80px;
+}
+
+table {
+    width:100%;
+    border-collapse:collapse;
+    margin-top:10px;
+    font-size:13px;
+}
+
+th,td {
+    border:1px solid #294437;
+    padding:10px;
+    text-align:left;
+}
+
+th {
+    background:#153624;
+    color:var(--green);
+}
+
+.success {color:var(--green)}
+.error {color:#ff7373}
+.hint {color:#ffca66}
+
+.database {
+    color:var(--green);
+    line-height:1.9;
+    white-space:pre-wrap;
+}
+
+.final {
+    display:none;
+    text-align:center;
+    border:2px solid var(--green);
+}
+
+.final h2 {font-size:35px}
+
+footer {
+    text-align:center;
+    padding:30px;
+    color:#64748b;
+    font-size:12px;
+}
+
+@media(max-width:550px) {
+    .stats {grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">INSTITUTO JACARANDA · CYBER LAB</div>
+
+    <h1>JACARANDA <span>HACKATHON</span></h1>
+
+    <div class="subtitle">
+        SQL MYSTERY · EXPEDIENTE #2026
+    </div>
+</header>
+
+<main class="container">
+
+<section class="panel">
+    <h2>⚠️ ALERTA DE SEGURIDAD</h2>
+
+    <div class="story">
+        <strong>EXPEDIENTE CONFIDENCIAL</strong>
+
+        <p>
+        Durante la celebración del Jacathon, alguien ha alterado
+        la base de datos del Instituto Jacaranda.
+        </p>
+
+        Los registros de los alumnos han desaparecido, las tablas
+        están dañadas y los archivos del centro han quedado
+        desorganizados.
+        
+        <p>
+        El equipo informático necesita vuestra ayuda para
+        reconstruir la base de datos y descubrir quién está
+        detrás del incidente.
+        </p>
+
+        <strong>Vuestra misión: recuperar el sistema utilizando SQL.</strong>
+    </div>
+</section>
+
+<section class="stats">
+
+    <div class="stat">
+        <strong id="progressText">0/8</strong>
+        RETOS SUPERADOS
+    </div>
+
+    <div class="stat">
+        <strong id="percent">0%</strong>
+        PROGRESO
+    </div>
+
+    <div class="stat">
+        <strong id="points">0</strong>
+        PUNTOS
+    </div>
+
+</section>
+
+<div class="progress">
+    <div class="bar" id="bar"></div>
+</div>
+
+<section class="panel">
+    <h2>🗂️ CENTRO DE MISIONES</h2>
+
+    <p>
+        Supera los retos para desbloquear las siguientes
+        fases de la investigación.
+    </p>
+
+    <div class="missions" id="missions"></div>
+</section>
+
+<section class="panel" id="challenge">
+
+    <h2 id="challengeTitle">🖥️ TERMINAL SQL</h2>
+
+    <div id="description"></div>
+
+    <p class="tag">EDITOR SQL // ESCRIBE TU CONSULTA</p>
+
+    <textarea
+        id="editor"
+        class="editor"
+        spellcheck="false"
+        placeholder="Escribe aquí tu consulta SQL..."
+    ></textarea>
+
+    <div class="toolbar">
+
+        <button onclick="executeSQL()">
+            ▶ EJECUTAR CONSULTA
+        </button>
+
+        <button class="secondary" onclick="showHint()">
+            💡 PEDIR PISTA
+        </button>
+
+        <button class="secondary" onclick="clearEditor()">
+            BORRAR
+        </button>
+
+    </div>
+
+    <div id="output" class="output">
+        Esperando consulta SQL...
+    </div>
+
+    <div id="feedback"></div>
+
+</section>
+
+<section class="panel">
+
+    <h2>🗄️ ESTADO DE LA BASE DE DATOS</h2>
+
+    <p>Tablas actualmente disponibles:</p>
+
+    <div id="database" class="database">
+        Conectando con el sistema...
+    </div>
+
+</section>
+
+<section class="panel">
+
+    <h2>📟 REGISTRO DEL SISTEMA</h2>
+
+    <div class="output database" id="terminal">
+        > Iniciando sistema Jacaranda...
+        > Esperando conexión SQL...
+    </div>
+
+</section>
+
+<section class="panel final" id="final">
+
+    <h2>🏆 ¡INSTITUTO RECUPERADO!</h2>
+
+    <p>
+        Habéis conseguido reconstruir la base de datos
+        del Instituto Jacaranda.
+    </p>
+
+    <h2>EXPEDIENTE CERRADO</h2>
+
+    <p>
+        Habéis demostrado vuestros conocimientos de SQL.
+    </p>
+
+    <p class="success">
+        TODAS LAS MISIONES COMPLETADAS.
+    </p>
+
+    <button onclick="location.reload()">
+        VOLVER A JUGAR
+    </button>
+
+</section>
+
+</main>
+
+<footer>
+    JACARANDA HACKATHON · INSTITUTO JACARANDA
+    <br>
+    SQL MYSTERY · 2026
+</footer>
+
+<script>
+
+let db;
+let current = 0;
+let completed = [];
+let points = 0;
+let lastResults = [];
+let lastSQL = "";
+
+const challenges = [
+
+{
+    title:"🔐 NIVEL 1 · Reconstruir la base de datos",
+
+    description:`
+    <h3>El sistema principal ha desaparecido.</h3>
+
+    <p>
+    Necesitamos reconstruir la tabla donde se almacenaban
+    los alumnos del Instituto Jacaranda.
+    </p>
+
+    <p><strong>RETO:</strong> Crea una tabla llamada
+    <code>alumnos</code> con estos campos:
+    </p>
+
+    <ul>
+    <li>id: INT y PRIMARY KEY</li>
+    <li>nombre: VARCHAR(50)</li>
+    <li>curso: VARCHAR(20)</li>
+    <li>edad: INT</li>
+    </ul>
+
+    <p class="hint">Comando necesario: CREATE TABLE</p>
+    `,
+
+    hint:"Utiliza CREATE TABLE alumnos (...) y define los cuatro campos.",
+
+    validate:()=>{
+        return hasTable("alumnos") &&
+        hasColumns("alumnos",["id","nombre","curso","edad"]);
+    }
+},
+
+{
+    title:"🗂️ NIVEL 2 · Recuperar los archivos",
+
+    description:`
+    <h3>Falta información importante.</h3>
+
+    <p>
+    La tabla alumnos se ha recuperado, pero falta el
+    correo electrónico de cada estudiante.
+    </p>
+
+    <p><strong>RETO:</strong> Añade una columna llamada
+    <code>email</code> de tipo VARCHAR(100).
+    </p>
+
+    <p class="hint">Comando necesario: ALTER TABLE</p>
+    `,
+
+    hint:"La estructura es ALTER TABLE nombre_tabla ADD COLUMN nombre_columna tipo;",
+
+    validate:()=>{
+        return hasColumns("alumnos",["email"]);
+    }
+},
+
+{
+    title:"👨‍🎓 NIVEL 3 · Recuperar los alumnos",
+
+    description:`
+    <h3>¡Hemos encontrado una copia de seguridad!</h3>
+
+    <p>Tenemos los datos de cuatro alumnos:</p>
+
+    <table>
+    <tr><th>ID</th><th>Nombre</th><th>Curso</th><th>Edad</th></tr>
+    <tr><td>1</td><td>Ana</td><td>1ESO</td><td>12</td></tr>
+    <tr><td>2</td><td>Lucas</td><td>2ESO</td><td>13</td></tr>
+    <tr><td>3</td><td>Marta</td><td>4ESO</td><td>15</td></tr>
+    <tr><td>4</td><td>Pablo</td><td>3ESO</td><td>14</td></tr>
+    </table>
+
+    <p><strong>RETO:</strong> Introduce los cuatro registros
+    en la tabla alumnos.</p>
+
+    <p class="hint">Comando necesario: INSERT INTO</p>
+    `,
+
+    hint:"Puedes introducir varias filas con INSERT INTO alumnos (id,nombre,curso,edad) VALUES (...), (...);",
+
+    validate:()=>{
+        return scalar("SELECT COUNT(*) FROM alumnos") >= 4;
+    }
+},
+
+{
+    title:"🔎 NIVEL 4 · Investigar los registros",
+
+    description:`
+    <h3>Tenemos que comprobar los datos recuperados.</h3>
+
+    <p>
+    El equipo informático necesita visualizar todos
+    los alumnos almacenados.
+    </p>
+
+    <p><strong>RETO:</strong> Muestra todos los registros
+    de la tabla alumnos.</p>
+
+    <p class="hint">Comando necesario: SELECT *</p>
+    `,
+
+    hint:"Utiliza SELECT * FROM alumnos;",
+
+    validate:()=>{
+        return lastResults.length > 0 &&
+        lastResults[0].values.length >= 4;
+    }
+},
+
+{
+    title:"🕵️ NIVEL 5 · Buscar sospechosos",
+
+    description:`
+    <h3>Hemos encontrado una pista.</h3>
+
+    <p>
+    El registro de incidencias indica que el usuario
+    sospechoso pertenece a 2ESO o 4ESO.
+    </p>
+
+    <p><strong>RETO:</strong> Busca los alumnos que
+    pertenecen a esos dos cursos.
+    </p>
+
+    <p class="hint">Comandos necesarios: SELECT, WHERE y OR</p>
+    `,
+
+    hint:"Utiliza WHERE curso = '2ESO' OR curso = '4ESO'.",
+
+    validate:()=>{
+        if(!lastResults.length) return false;
+
+        const values = JSON.stringify(lastResults[0].values).toLowerCase();
+
+        return values.includes("lucas") &&
+               values.includes("marta");
+    }
+},
+
+{
+    title:"🛠️ NIVEL 6 · Corregir los datos",
+
+    description:`
+    <h3>¡Alguien ha modificado los registros!</h3>
+
+    <p>
+    Lucas aparece en el curso 2ESO, pero hemos
+    descubierto que su curso real es 3ESO.
+    </p>
+
+    <p><strong>RETO:</strong> Actualiza el curso de Lucas
+    a 3ESO.
+    </p>
+
+    <p class="hint">Comando necesario: UPDATE</p>
+    `,
+
+    hint:"Utiliza UPDATE alumnos SET curso = '3ESO' WHERE nombre = 'Lucas';",
+
+    validate:()=>{
+        return scalar(
+            "SELECT COUNT(*) FROM alumnos WHERE nombre='Lucas' AND curso='3ESO'"
+        ) === 1;
+    }
+},
+
+{
+    title:"🧹 NIVEL 7 · Limpiar los registros",
+
+    description:`
+    <h3>Hemos encontrado un registro falso.</h3>
+
+    <p>
+    El alumno con ID 4 es un registro de prueba
+    que alguien introdujo durante el incidente.
+    </p>
+
+    <p><strong>RETO:</strong> Elimina ese registro
+    de la tabla alumnos.
+    </p>
+
+    <p class="hint">Comando necesario: DELETE</p>
+    `,
+
+    hint:"Utiliza DELETE FROM alumnos WHERE id = 4;",
+
+    validate:()=>{
+        return scalar(
+            "SELECT COUNT(*) FROM alumnos WHERE id=4"
+        ) === 0;
+    }
+},
+
+{
+    title:"🏆 NIVEL 8 · El informe final",
+
+    description:`
+    <h3>¡Última fase de la investigación!</h3>
+
+    <p>
+    La base de datos está casi recuperada.
+    Necesitamos saber cuántos alumnos hay
+    en cada curso.
+    </p>
+
+    <p><strong>RETO:</strong> Muestra los cursos y el número
+    de alumnos que hay en cada uno.
+    </p>
+
+    <p class="hint">
+    Comandos necesarios: SELECT, COUNT y GROUP BY.
+    </p>
+    `,
+
+    hint:"Utiliza SELECT curso, COUNT(*) FROM alumnos GROUP BY curso;",
+
+    validate:()=>{
+        return lastResults.length > 0 &&
+        lastSQL.toLowerCase().includes("group by") &&
+        lastResults.some(r=>r.columns.length >= 2);
+    }
+}
+
+];
+
+// FUNCIONES DE BASE DE DATOS
+
+function hasTable(name) {
+
+    return scalar(
+        "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name=?",
+        [name]
+    ) > 0;
+
+}
+
+function hasColumns(table,columns) {
+
+    try {
+
+        const info = db.exec("PRAGMA table_info("+table+")");
+
+        if(!info.length) return false;
+
+        const existing = info[0].values.map(row=>row[1]);
+
+        return columns.every(c=>existing.includes(c));
+
+    } catch(e) {
+        return false;
+    }
+
+}
+
+function scalar(sql,params=[]) {
+
+    try {
+        const result = db.exec(sql,params);
+        return result[0]?.values[0][0] ?? 0;
+    } catch(e) {
+        return 0;
+    }
+
+}
+
+// INICIALIZACIÓN
+
+async function init() {
+
+    try {
+
+        const SQL = await initSqlJs({
+            locateFile:file=>
+            "https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/"+file
+        });
+
+        db = new SQL.Database();
+
+        document.getElementById("database").textContent =
+        "✓ Conexión establecida\nBase de datos: jacaranda\nMotor: SQLite";
+
+        log("Conexión SQL establecida.");
+
+        renderMissions();
+        openChallenge(0);
+
+    } catch(e) {
+
+        document.getElementById("database").textContent =
+        "Error al conectar. Comprueba tu conexión a Internet.";
+
+    }
+
+}
+
+function executeSQL() {
+
+    if(!db) return;
+
+    const sql = document.getElementById("editor").value.trim();
+
+    if(!sql) return;
+
+    lastSQL = sql;
+
+    try {
+
+        lastResults = db.exec(sql);
+
+        showResults(lastResults);
+
+        updateDatabase();
+
+        log("Consulta ejecutada correctamente.");
+
+        checkChallenge();
+
+    } catch(e) {
+
+        document.getElementById("output").innerHTML =
+        '<span class="error">ERROR SQL: '+escapeHTML(e.message)+'</span>';
+
+        document.getElementById("feedback").innerHTML =
+        '<p class="error">✗ La consulta contiene un error.</p>';
+
+        log("Error: "+e.message);
+
+    }
+
+}
+
+function showResults(results) {
+
+    const output = document.getElementById("output");
+
+    if(!results.length) {
+
+        output.innerHTML =
+        '<span class="success">✓ Consulta ejecutada. Sin resultados que mostrar.</span>';
+
+        return;
+    }
+
+    let html = "";
+
+    results.forEach(result=>{
+
+        html += "<table><thead><tr>";
+
+        result.columns.forEach(column=>{
+            html += "<th>"+escapeHTML(column)+"</th>";
+        });
+
+        html += "</tr></thead><tbody>";
+
+        result.values.forEach(row=>{
+
+            html += "<tr>";
+
+            row.forEach(value=>{
+                html += "<td>"+escapeHTML(value===null?"NULL":String(value))+"</td>";
+            });
+
+            html += "</tr>";
+
+        });
+
+        html += "</tbody></table>";
+
+    });
+
+    output.innerHTML = html;
+
+}
+
+function checkChallenge() {
+
+    const challenge = challenges[current];
+
+    if(completed.includes(current)) return;
+
+    if(challenge.validate()) {
+
+        completed.push(current);
+        points += 100;
+
+        document.getElementById("feedback").innerHTML =
+        '<p class="success">✓ ¡RETO SUPERADO! +100 PUNTOS</p>';
+
+        log("Nivel "+(current+1)+" superado.");
+
+        renderMissions();
+
+        if(completed.length === challenges.length) {
+
+            document.getElementById("final").style.display="block";
+
+            log("TODOS LOS RETOS COMPLETADOS.");
+
+        }
+
+    } else {
+
+        document.getElementById("feedback").innerHTML =
+        '<p class="hint">La consulta se ha ejecutado, pero todavía no cumple el objetivo del reto. ¡Sigue investigando!</p>';
+
+    }
+
+}
+
+// MISIONES
+
+function renderMissions() {
+
+    const container = document.getElementById("missions");
+
+    container.innerHTML = "";
+
+    challenges.forEach((challenge,i)=>{
+
+        const done = completed.includes(i);
+
+        const unlocked =
+        i===0 || completed.includes(i-1);
+
+        const card = document.createElement("div");
+
+        card.className =
+        "mission "+(done?"done":unlocked?"":"locked");
+
+        const button = document.createElement("button");
+
+        button.textContent =
+        done?"✓ COMPLETADO":"INICIAR";
+
+        button.disabled = !unlocked;
+
+        button.onclick = ()=>openChallenge(i);
+
+        const tag = document.createElement("div");
+        tag.className = "tag";
+        tag.textContent = done?"COMPLETADO":unlocked?"DISPONIBLE":"BLOQUEADO";
+
+        const title = document.createElement("h3");
+        title.textContent = challenge.title;
+
+        card.append(tag,title,button);
+
+        container.appendChild(card);
+
+    });
+
+    updateStats();
+
+}
+
+function openChallenge(i) {
+
+    current = i;
+
+    document.getElementById("challengeTitle").textContent =
+    challenges[i].title;
+
+    document.getElementById("description").innerHTML =
+    challenges[i].description;
+
+    document.getElementById("editor").value = "";
+
+    document.getElementById("output").textContent =
+    "Esperando consulta SQL...";
+
+    document.getElementById("feedback").textContent = "";
+
+    document.getElementById("challenge").scrollIntoView({
+        behavior:"smooth"
+    });
+
+    log("Abierto nivel "+(i+1));
+
+}
+
+function showHint() {
+
+    document.getElementById("feedback").innerHTML =
+    '<p class="hint">💡 PISTA: '+challenges[current].hint+'</p>';
+
+    log("Pista solicitada.");
+
+}
+
+function clearEditor() {
+
+    document.getElementById("editor").value = "";
+
+}
+
+function updateStats() {
+
+    const total = completed.length;
+
+    const percent = Math.round(total/8*100);
+
+    document.getElementById("progressText").textContent =
+    total+"/8";
+
+    document.getElementById("percent").textContent =
+    percent+"%";
+
+    document.getElementById("points").textContent =
+    points;
+
+    document.getElementById("bar").style.width =
+    percent+"%";
+
+}
+
+function updateDatabase() {
+
+    const result = db.exec(
+        "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'"
+    );
+
+    let text = "BASE DE DATOS: JACARANDA\n\n";
+
+    if(result.length) {
+
+        result[0].values.forEach(row=>{
+
+            text += "📁 "+row[0]+"\n";
+
+        });
+
+    } else {
+
+        text += "No hay tablas creadas.";
+
+    }
+
+    document.getElementById("database").textContent = text;
+
+}
+
+function log(message) {
+
+    const terminal = document.getElementById("terminal");
+
+    terminal.textContent += "\n> "+message;
+
+    terminal.scrollTop = terminal.scrollHeight;
+
+}
+
+function escapeHTML(value) {
+
+    return String(value).replace(/[&<>"']/g,char=>({
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#039;"
+    })[char]);
+
+}
+
+init();
+
+</script>
+
+</body>
+</html>
